@@ -52,6 +52,7 @@ function Calendar({
         hidden: "invisible",
       }}
       components={{
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         Chevron: (props: any) => {
           if (props.orientation === "left") {
             return <ChevronLeft className="h-4 w-4" />
