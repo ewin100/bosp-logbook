@@ -1,0 +1,96 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users/{userId}/events
+    // Document ID: auto-generated
+    // Fields:
+    //   - title: string (required, 1-200 chars)
+    //   - date: string (required, YYYY-MM-DD format)
+    //   - description: string (required, 0-2000 chars)
+    //   - amount: number (required, >= 0)
+    //   - categoryId: string (required, 1-100 chars)
+    //   - createdAt: string (required, ISO datetime)
+    //   - updatedAt: string (required, ISO datetime)
+    //
+    // Collection: users/{userId}/categories
+    // Document ID: auto-generated
+    // Fields:
+    //   - name: string (required, 1-100 chars)
+    //   - color: string (required, hex color, 4-9 chars)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidEvent(data) {
+      return hasRequiredFields(['title', 'date', 'description', 'amount', 'categoryId', 'createdAt', 'updatedAt'])
+        && hasOnlyAllowedFields(['title', 'date', 'description', 'amount', 'categoryId', 'createdAt', 'updatedAt'])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && data.date is string && data.date.size() == 10
+        && data.description is string && data.description.size() <= 2000
+        && data.amount is number && data.amount >= 0
+        && data.categoryId is string && data.categoryId.size() >= 1 && data.categoryId.size() <= 100
+        && data.createdAt is string && data.createdAt.size() <= 50
+        && data.updatedAt is string && data.updatedAt.size() <= 50;
+    }
+
+    function isValidCategory(data) {
+      return hasRequiredFields(['name', 'color'])
+        && hasOnlyAllowedFields(['name', 'color'])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+        && data.color is string && data.color.size() >= 4 && data.color.size() <= 9;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    // Default: deny all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // User's events subcollection
+    match /users/{userId}/events/{eventId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidEvent(request.resource.data);
+      allow update: if isOwner(userId) && isValidEvent(request.resource.data);
+      allow delete: if isOwner(userId);
+    }
+
+    // User's categories subcollection
+    match /users/{userId}/categories/{catId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidCategory(request.resource.data);
+      allow update: if isOwner(userId) && isValidCategory(request.resource.data);
+      allow delete: if isOwner(userId);
+    }
+  }
+}

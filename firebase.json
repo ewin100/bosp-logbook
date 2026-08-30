@@ -1,0 +1,14 @@
+{
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "auth": {
+    "providers": {
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "BOSP Log Book",
+        "supportEmail": "support@example.com",
+        "authorizedRedirectUris": ["http://localhost"]
+      }
+    }
+  }
+}
