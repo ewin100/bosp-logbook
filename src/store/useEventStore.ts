@@ -105,7 +105,7 @@ export const useEventStore = create<EventStore>()((set, get) => ({
 
     // Listen to categories
     const unsubCategories = onSnapshot(categoriesRef, async (snapshot) => {
-      let categories: ColorCategory[] = snapshot.docs.map((doc) => ({
+      const categories: ColorCategory[] = snapshot.docs.map((doc) => ({
         id: doc.id,
         ...doc.data(),
       })) as ColorCategory[];

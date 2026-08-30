@@ -54,6 +54,7 @@ export function SummaryList() {
 
   const filteredEvents = useMemo(() => {
     void eventsVersion;
+    void searchQuery;
     let result = getFilteredEvents();
     if (categoryFilter !== "all") {
       result = result.filter((e) => e.categoryId === categoryFilter);
