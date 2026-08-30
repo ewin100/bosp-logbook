@@ -241,10 +241,8 @@ export function CalendarView() {
   const eventsVersion = useEventStore((s) => s.events.length);
 
   const filteredEvents = useMemo(() => {
-    // eventsVersion is used to trigger recalculation
-    void eventsVersion;
-    void searchQuery;
     return getFilteredEvents();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [getFilteredEvents, eventsVersion, searchQuery]);
 
   const calendarEvents: CalendarEvent[] = useMemo(

@@ -53,13 +53,12 @@ export function SummaryList() {
   const eventsVersion = useEventStore((s) => s.events.length);
 
   const filteredEvents = useMemo(() => {
-    void eventsVersion;
-    void searchQuery;
     let result = getFilteredEvents();
     if (categoryFilter !== "all") {
       result = result.filter((e) => e.categoryId === categoryFilter);
     }
     return result;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [getFilteredEvents, eventsVersion, searchQuery, categoryFilter]);
 
   const sortedEvents = useMemo(() => {
